@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-var version = "0.4.1"
+var version = "0.4.2"
 
 func main() {
 	once := flag.Bool("once", false, "affiche une trame et l'état du Game.log, puis quitte (test)")
@@ -39,6 +39,10 @@ func main() {
 	}
 	if *wait {
 		*noBrowser = !waitForGame()
+		go backToWait()
+	}
+	// démarrage automatique actif : même lancée à la main, l'instance se remet en attente une fois le jeu fermé
+	if !*wait && autostartOn() {
 		go backToWait()
 	}
 
