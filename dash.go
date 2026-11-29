@@ -89,7 +89,7 @@ func (a *app) dashHandler(mux *http.ServeMux) {
 	})
 	mux.HandleFunc("/ships", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(gameShips(a.in.Dir))
+		json.NewEncoder(w).Encode(names.ships())
 	})
 	// Tous les champs de la télémétrie (noms d'origine), pour les listes de la page.
 	mux.HandleFunc("/fields", func(w http.ResponseWriter, r *http.Request) {

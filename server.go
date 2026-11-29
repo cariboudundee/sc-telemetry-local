@@ -24,6 +24,7 @@ type snapshot struct {
 	Connected bool            `json:"connected"`
 	Frame     json.RawMessage `json:"frame"`
 	Game      json.RawMessage `json:"game"`
+	Names     map[string]any  `json:"names,omitempty"`
 }
 
 func (a *app) snapshot() []byte {
@@ -33,6 +34,7 @@ func (a *app) snapshot() []byte {
 	a.tel.mu.RUnlock()
 	if b := a.tel.JSON(); b != nil {
 		s.Frame = b
+		s.Names = snapNames(b)
 	} else {
 		s.Frame = json.RawMessage("null")
 	}

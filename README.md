@@ -56,6 +56,13 @@ widgets reliés aux noms d'origine de la télémétrie (liste tirée du schéma 
 (liste des vaisseaux lue dans `Data.p4k`, `/ships` ; un tableau vaut aussi pour les variantes), onglets à affichage
 automatique sur condition, export/import JSON. Enregistré dans `%APPDATA%\SCTelemetryLocal\dashboards.json`.
 Idée inspirée de [Hardpoint](https://github.com/SpyIncognito/cic-hardpoint) (Apache-2.0) ; aucun code repris.
+## Noms du jeu
+
+Au démarrage, l'outil lit dans `Data.p4k` (lecture seule, ~1 s) le fichier de traduction `global.ini` de la langue du
+jeu (`g_language` du user.cfg, sinon anglais), compressé en ZSTD (méthode 100 de CIG, décodée avec
+[klauspost/compress](https://github.com/klauspost/compress)). Il en tire le nom affiché des vaisseaux
+(`vehicle_Name…`) et des objets (`item_Name…`) : champ `names` de `/state` (`ship`, `shipShort`, `weapons`) et liste
+`/ships`. Format de l'archive documenté par [unp4k](https://github.com/dolkensp/unp4k) (MIT) ; aucun code repris.
 ## Compiler
 
 Go 1.22 ou plus récent, sous Windows :
@@ -85,3 +92,4 @@ VKB LEDs (optional, off by default, "💡 LED" button): Gladiator grip bar = mas
 S-TECS bars = shields, gear, quantum, ON = power plant. Nothing is stored in the device; unplug/replug to restore its LEDs.
 
 Custom boards (🧩): gridstack grid, widgets bound to telemetry names, one board per ship, auto-switching tabs, export/import.
+Real in-game ship and weapon names are read from Data.p4k (global.ini, read-only).

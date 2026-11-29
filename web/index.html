@@ -91,7 +91,7 @@ function render(){const t=T[L];document.querySelectorAll("[data-t]").forEach(e=>
  const v=f&&f.vehicle&&f.vehicle.state,a=f&&f.actor||{},w=f&&f.weapons||{},G=S&&S.game||{};
  // vaisseau
  if(!v){$("shipName").textContent="";$("shipBody").innerHTML=`<div class="empty">${on?t.noShip:t.noGame}</div>`;$("flightBody").innerHTML=`<div class="empty">${on?t.noShip:t.noGame}</div>`}
- else{$("shipName").textContent=(v.class_name||v.name||"").replace(/_/g," ");
+ else{$("shipName").textContent=(S.names&&S.names.ship)||(v.class_name||v.name||"").replace(/_/g," ");
   const fl=g(v,"flight.state")||{},mm=en(g(v,"master_mode.mode"));const pw=v.power||{};
   const SH=["shield_generators","shield_emitters"],shn=SH.filter(k=>pw[k]).length,shc=shn==2?"on":shn?"mid":"off";const chips=Object.keys(t.p).filter(k=>!SH.includes(k)).map(k=>`<span class="chip ${pw[k]?"on":"off"}">${esc(t.p[k])}</span>`).join("")+`<span class="chip sh ${shc}"><span class="l">${SH.map(k=>`<b class="${pw[k]?"on":"off"}">${esc(t.p[k])}</b>`).join("<br>")}</span><span class="st">${shn==2?t.shOk:shn?t.shMid:t.shOff}</span></span>`;
   const st=[[t.mode,mm?(mm+(g(v,"master_mode.spooled")?" · QT":"")):"—"],[t.gear,tr(en(fl.gear))],[t.vtol,T[L].vt[en(fl.vtol)]||tr(en(fl.vtol)),/^DEPLOYED/.test(en(fl.vtol))?"on":/ING$/.test(en(fl.vtol))?"mid":fl.vtol?"":"on"],[t.lights,v.lights_enabled?t.yes:t.no]];const ifs=g(v,"flight.settings");if(ifs){const c=ifs.ifcs_coupled||{};st.splice(2,0,[t.fm,c.enabled?t.cpl:t.dcpl,c.enabled?"on":"mid"])}

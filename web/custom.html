@@ -64,7 +64,7 @@ const isLocal=["localhost","127.0.0.1","[::1]"].includes(location.hostname);
 const short=n=>String(n??"").replace(/^[A-Z0-9_]*?_(STATE|MODE|ROLE|TYPE)_/,"");
 const W=(id,type,x,y,w,h,o={})=>Object.assign({id,type,x,y,w,h},o);
 function defaults(){const t=T[L],d=t.dl;return{version:1,auto:true,boards:[{id:"b1",name:t.gen,ship:"",tabs:[{name:t.main,widgets:[
-W("w1","text",0,0,4,1,{bind:"class_name",label:d.ship}),
+W("w1","text",0,0,4,1,{bind:"names.ship",label:d.ship}),
 W("w2","value",4,0,2,1,{bind:"flight.instruments.speed",label:d.speed,unit:"m/s",dec:0}),
 W("w3","value",6,0,2,1,{bind:"flight.instruments.altitude",label:d.alt,unit:"km",scale:0.001,dec:2}),
 W("w4","value",8,0,2,1,{bind:"flight.instruments.radar_altitude",label:d.ralt,unit:"m",dec:0}),
@@ -83,7 +83,7 @@ W("w16","notif",6,4,6,2,{label:d.notif})]}]}]}}
 let SHIPS=[],building=false,M=null,S=null,F={},edit=false,dirty=false,bi=0,ti=0,sel=null,manual=false,lastShip="",grid=null,els={};
 // valeurs : trame à plat (noms d'origine, sans « vehicle.state. »), plus game.*
 function flat(p,v,o){if(v&&typeof v==="object"){for(const k in v)flat(p+k+".",v[k],o)}else if(v!==null&&v!==undefined)o[p.slice(0,-1).replace(/^vehicle\.state\./,"")]=v}
-let V={};function vals(){V={};if(S&&S.frame)flat("",S.frame,V);if(S&&S.game)flat("game.",S.game,V)}
+let V={};function vals(){V={};if(S&&S.frame)flat("",S.frame,V);if(S&&S.game)flat("game.",S.game,V);if(S&&S.names)flat("names.",S.names,V)}
 // absent de la trame mais connu du schéma : valeur à zéro / faux (le jeu omet les zéros)
 function get(k){if(k in V)return V[k];if(S&&S.frame&&k in F)return typeof F[k]==="number"?0:F[k];return undefined}
 function num(k){const x=get(k);return typeof x==="boolean"?(x?1:0):Number(x)}
@@ -112,8 +112,8 @@ let lastAuto=-1;
 function pickTab(){if(edit)return;const tabs=board().tabs;let i=tabs.findIndex(x=>x.auto&&x.auto.bind&&match(x.auto));if(i!==lastAuto){lastAuto=i;if(i>=0&&i!==ti){ti=i;sel=null;build()}}}
 function pickBoard(){const ship=V.class_name||"";if(ship!==lastShip){lastShip=ship;manual=false}
  if(!M.auto||manual||edit)return;let i=-1,best=0;M.boards.forEach((b,j)=>{const s=shipScore(b.ship,ship);if(s>best){best=s;i=j}});if(i<0)i=Math.max(0,M.boards.findIndex(b=>!b.ship));if(i!==bi){bi=i;ti=0;lastAuto=-1;build()}}
-const pretty=s=>String(s).replace(/_/g," ");
-function shipSelect(b){const t=T[L],cur=V.class_name,list=[...SHIPS];if(b.ship&&!list.some(x=>x.toLowerCase()===b.ship.toLowerCase()))list.unshift(b.ship);
+const shipName=id=>{const x=SHIPS.find(s=>s.id.toLowerCase()===String(id).toLowerCase());return x&&x.name?x.name:String(id).replace(/_/g," ")};const pretty=shipName;
+function shipSelect(b){const t=T[L],cur=V.class_name,list=SHIPS.map(x=>x.id);if(b.ship&&!list.some(x=>x.toLowerCase()===b.ship.toLowerCase()))list.unshift(b.ship);
  return`<label>${esc(t.ship)}</label><select data-w="_bship"><option value="" ${b.ship?"":"selected"}>${esc(t.anyShip)}</option>`+(cur?`<option value="${esc(cur)}">★ ${esc(t.curShip)} : ${esc(pretty(cur))}</option>`:"")+list.map(x=>`<option value="${esc(x)}" ${b.ship&&x.toLowerCase()===b.ship.toLowerCase()?"selected":""}>${esc(pretty(x))}</option>`).join("")+`</select>`}
 function build(){els={};if(!grid){grid=GridStack.init({column:12,cellHeight:62,margin:5,float:true,staticGrid:true,animate:false,columnOpts:{breakpointForWindow:true,breakpoints:[{w:700,c:1}]}},$("grid"));
  grid.on("change",(e,items)=>{if(!edit||building)return;for(const it of items){const w=tab().widgets.find(x=>x.id===it.id);if(w){w.x=it.x;w.y=it.y;w.w=it.w;w.h=it.h}}setDirty(true)})}
@@ -124,7 +124,7 @@ function paint(){vals();for(const w of tab().widgets){const el=els[w.id];if(!el)
  $("dot").className="dot"+(S&&S.connected?" on":"")}
 function mark(){for(const id in els)els[id].classList.toggle("sel",edit&&id===sel)}
 function chrome(){const t=T[L];document.documentElement.lang=L;$("t_title").textContent=t.title;$("t_back").textContent=t.back;$("lang").textContent=L==="fr"?"EN":"FR";
- $("board").innerHTML=M.boards.map((b,i)=>`<option value="${i}" ${i===bi?"selected":""}>${esc(b.name)}${b.ship?" · "+esc(b.ship):""}</option>`).join("");
+ $("board").innerHTML=M.boards.map((b,i)=>`<option value="${i}" ${i===bi?"selected":""}>${esc(b.name)}${b.ship?" · "+esc(shipName(b.ship)):""}</option>`).join("");
  $("tabs").innerHTML=board().tabs.map((x,i)=>`<button data-tab="${i}" class="${i===ti?"cur":""}">${esc(x.name)}</button>`).join("");
  $("editBtn").hidden=!isLocal;$("editBtn").textContent=edit?t.done:t.edit;$("saveBtn").hidden=!edit;$("revertBtn").hidden=!edit;$("saveBtn").textContent=t.save;$("revertBtn").textContent=t.revert;$("saveBtn").disabled=!dirty;
  document.body.classList.toggle("edit",edit);if(edit)pane()}
@@ -158,7 +158,7 @@ $("pane").addEventListener("click",e=>{const d=e.target.dataset,t=T[L];if(d.add)
  else if(a==="deltab"){if(b.tabs.length<2||!confirm(t.confirmDel))return;b.tabs.splice(ti,1);ti=0}
  else if(a==="tl"&&ti>0){[b.tabs[ti-1],b.tabs[ti]]=[b.tabs[ti],b.tabs[ti-1]];ti--}
  else if(a==="tr"&&ti<b.tabs.length-1){[b.tabs[ti+1],b.tabs[ti]]=[b.tabs[ti],b.tabs[ti+1]];ti++}
- else if(a==="newship"||a==="dup"){const ship=V.class_name;if(a==="newship"&&!ship){alert(t.noShip);return}const c=JSON.parse(JSON.stringify(b));c.id="b"+Date.now().toString(36);if(a==="newship"){c.ship=ship;c.name=ship.replace(/_/g," ")}else c.name+=" (2)";B.push(c);bi=B.length-1;ti=0}
+ else if(a==="newship"||a==="dup"){const ship=V.class_name;if(a==="newship"&&!ship){alert(t.noShip);return}const c=JSON.parse(JSON.stringify(b));c.id="b"+Date.now().toString(36);if(a==="newship"){c.ship=ship;c.name=V["names.ship"]||shipName(ship)}else c.name+=" (2)";B.push(c);bi=B.length-1;ti=0}
  else if(a==="delb"){if(B.length<2||!confirm(t.confirmDel))return;B.splice(bi,1);bi=0;ti=0}
  else if(a==="exp"){const u=URL.createObjectURL(new Blob([JSON.stringify(M,null,1)],{type:"application/json"}));const l=document.createElement("a");l.href=u;l.download="sctl-tableaux.json";l.click();URL.revokeObjectURL(u);return}
  else if(a==="imp"){const i=document.createElement("input");i.type="file";i.accept=".json,application/json";i.onchange=async()=>{try{const m=JSON.parse(await i.files[0].text());if(!Array.isArray(m.boards)||!m.boards.length)throw 0;M=m;bi=0;ti=0;sel=null;setDirty(true);build()}catch(x){alert("JSON ?")}};i.click();return}
@@ -170,8 +170,8 @@ $("editBtn").onclick=()=>{edit=!edit;sel=null;if(edit)loadFields();build()};
 $("saveBtn").onclick=async()=>{const r=await fetch("/dash",{method:"POST",headers:{"X-SCTL":"1","Content-Type":"application/json"},body:JSON.stringify(M)});if(r.ok){setDirty(false);$("msg").textContent=T[L].saved}else $("msg").textContent=await r.text()};
 $("revertBtn").onclick=async()=>{await load();setDirty(false);sel=null;build()};
 $("lang").onclick=()=>{L=L==="fr"?"en":"fr";try{localStorage.setItem("sctl-lang",L)}catch(e){}chrome();for(const id in els){const c=els[id].querySelector(".grid-stack-item-content");if(c)c._h=null}paint()};
-async function loadFields(){try{const j=await (await fetch("/fields")).json();F=j.values||{};const keys=new Set([...Object.keys(F),...(j.schema||[]),"seated"]);vals();Object.keys(V).forEach(k=>keys.add(k));const html=[...keys].sort().map(k=>`<option value="${esc(k)}">`).join("");if($("fields")._h!==html){$("fields").innerHTML=html;$("fields")._h=html}}catch(e){}}
+async function loadFields(){try{const j=await (await fetch("/fields")).json();F=j.values||{};const keys=new Set([...Object.keys(F),...(j.schema||[]),"seated","names.ship","names.shipShort","names.weapons.0"]);vals();Object.keys(V).forEach(k=>keys.add(k));const html=[...keys].sort().map(k=>`<option value="${esc(k)}">`).join("");if($("fields")._h!==html){$("fields").innerHTML=html;$("fields")._h=html}}catch(e){}}
 async function load(){let m=null;try{m=await (await fetch("/dash")).json()}catch(e){}M=m&&Array.isArray(m.boards)&&m.boards.length?m:defaults();bi=Math.min(bi,M.boards.length-1);ti=0}
 window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=""}};
-(async()=>{await load();await loadFields();try{SHIPS=await (await fetch("/ships")).json()||[]}catch(e){}build();const es=new EventSource("/events");es.onmessage=e=>{try{S=JSON.parse(e.data);vals();pickBoard();pickTab();paint()}catch(x){}};es.onerror=()=>{S=null;paint()};setInterval(()=>{if(edit)loadFields()},5000)})();
+(async()=>{await load();await loadFields();try{SHIPS=(await (await fetch("/ships")).json()||[]).map(x=>typeof x==="string"?{id:x,name:""}:x)}catch(e){}build();const es=new EventSource("/events");es.onmessage=e=>{try{S=JSON.parse(e.data);vals();pickBoard();pickTab();paint()}catch(x){}};es.onerror=()=>{S=null;paint()};setInterval(()=>{if(edit)loadFields()},5000)})();
 </script></body></html>
