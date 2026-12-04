@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-var version = "0.4.2"
+var version = "0.4.3"
 
 func main() {
 	once := flag.Bool("once", false, "affiche une trame et l'état du Game.log, puis quitte (test)")
@@ -102,6 +102,14 @@ func main() {
 	a := &app{in: in, tel: tel, gi: gi}
 	a.port, a.lanOn = *port, *lan || loadCfg().LAN
 	a.vkbOn, a.vpcOn = loadCfg().VKB, loadCfg().VPC
+	if loadCfg().SCMDB { // SCMDB Log Watcher (option) : démarré avec l'outil, sur la branche en cours
+		go func() {
+			time.Sleep(2 * time.Second)
+			if err := a.scmdbStart(); err != nil {
+				fmt.Println("SCMDB :", err)
+			}
+		}()
+	}
 	url := fmt.Sprintf("http://localhost:%d", *port)
 	fmt.Println("Tableau de bord :", url)
 	fmt.Println("Ferme cette fenêtre pour arrêter.")

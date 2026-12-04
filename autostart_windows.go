@@ -81,6 +81,7 @@ func refreshAutostart() {
 
 // relaunchDetached : relance l'outil sans fenêtre (mode attente) et quitte celui-ci.
 func relaunchDetached(extra ...string) {
+	scmdbStop()
 	args := append([]string{"-wait", "-detached"}, extra...)
 	cmd := exec.Command(exePath(), args...)
 	cmd.SysProcAttr = &syscall.SysProcAttr{CreationFlags: windows.DETACHED_PROCESS | windows.CREATE_NEW_PROCESS_GROUP}

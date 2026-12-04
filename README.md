@@ -63,6 +63,13 @@ jeu (`g_language` du user.cfg, sinon anglais), compressé en ZSTD (méthode 100 
 [klauspost/compress](https://github.com/klauspost/compress)). Il en tire le nom affiché des vaisseaux
 (`vehicle_Name…`) et des objets (`item_Name…`) : champ `names` de `/state` (`ship`, `shipShort`, `weapons`) et liste
 `/ships`. Format de l'archive documenté par [unp4k](https://github.com/dolkensp/unp4k) (MIT) ; aucun code repris.
+## SCMDB Log Watcher (optionnel)
+
+Le [SCMDB Log Watcher](https://scmdb.net) (outil tiers, Python/Flask, téléchargé séparément) lit le Game.log et sert
+missions et blueprints sur `127.0.0.1:23456` à la page scmdb.net (CORS limité à scmdb.net). Dans « ⚙ », l'outil
+trouve son dossier (Téléchargements/Bureau/Documents, ou choix manuel), lance `install.bat`, et, si la case est
+cochée, démarre `watcher.py --log-path <Game.log de la branche>` sans fenêtre avec le jeu et l'arrête ensuite
+(arbre de processus, uniquement le watcher qu'il a lancé). Il n'envoie lui-même rien à scmdb.net.
 ## Compiler
 
 Go 1.22 ou plus récent, sous Windows :
@@ -93,3 +100,4 @@ S-TECS bars = shields, gear, quantum, ON = power plant. Nothing is stored in the
 
 Custom boards (🧩): gridstack grid, widgets bound to telemetry names, one board per ship, auto-switching tabs, export/import.
 Real in-game ship and weapon names are read from Data.p4k (global.ini, read-only).
+Optional: starts/stops the third-party SCMDB Log Watcher (scmdb.net) with the game.

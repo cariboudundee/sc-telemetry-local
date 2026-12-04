@@ -20,6 +20,8 @@ type config struct {
 	SCDir string `json:"scDir,omitempty"`
 	VKB   bool   `json:"vkb,omitempty"`
 	VPC   bool   `json:"vpc,omitempty"`
+	SCMDB    bool   `json:"scmdb,omitempty"`
+	SCMDBDir string `json:"scmdbDir,omitempty"`
 	VKBLeds []vkbLed `json:"vkbLeds,omitempty"`
 }
 

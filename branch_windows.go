@@ -48,6 +48,7 @@ func watchBranch(cur *Install) {
 		args = append(args, "-nobrowser", "-sc", d)
 		cmd := exec.Command(os.Args[0], args...)
 		cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
+		scmdbStop()
 		if err := cmd.Start(); err != nil {
 			fmt.Println("Redémarrage impossible :", err)
 			continue
