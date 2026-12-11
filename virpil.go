@@ -165,7 +165,7 @@ func (a *app) runVPC() {
 		a.vpcMu.Lock()
 		on := a.vpcOn
 		a.vpcMu.Unlock()
-		if !on {
+		if !on || !a.tel.IsConnected() {
 			if conn != nil {
 				conn.Close()
 				conn = nil

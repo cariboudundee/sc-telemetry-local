@@ -110,3 +110,9 @@ func (t *Telemetry) JSONFull(enums bool) []byte {
 	b, _ := protojson.MarshalOptions{UseProtoNames: true, EmitUnpopulated: true, UseEnumNumbers: enums}.Marshal(t.latest)
 	return b
 }
+// IsConnected : le jeu envoie sa télémétrie.
+func (t *Telemetry) IsConnected() bool {
+	t.mu.RLock()
+	defer t.mu.RUnlock()
+	return t.Connected
+}

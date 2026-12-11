@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-var version = "0.4.3"
+var version = "0.4.4"
 
 func main() {
 	once := flag.Bool("once", false, "affiche une trame et l'état du Game.log, puis quitte (test)")
@@ -37,9 +37,11 @@ func main() {
 		time.Sleep(1500 * time.Millisecond)
 		os.Exit(0)
 	}
-	if *wait {
-		*noBrowser = !waitForGame()
-		go backToWait()
+	// en attente (démarrage automatique) : la page web tourne déjà, sans fenêtre, pour un autre appareil
+	// (laptop, téléphone) ; la fenêtre, le watcher SCMDB et le navigateur attendent le jeu ou le launcher
+	waiting := *wait
+	if waiting {
+		*noBrowser = true
 	}
 	// démarrage automatique actif : même lancée à la main, l'instance se remet en attente une fois le jeu fermé
 	if !*wait && autostartOn() {
@@ -102,17 +104,29 @@ func main() {
 	a := &app{in: in, tel: tel, gi: gi}
 	a.port, a.lanOn = *port, *lan || loadCfg().LAN
 	a.vkbOn, a.vpcOn = loadCfg().VKB, loadCfg().VPC
-	if loadCfg().SCMDB { // SCMDB Log Watcher (option) : démarré avec l'outil, sur la branche en cours
-		go func() {
+	url := fmt.Sprintf("http://localhost:%d", *port)
+	active := func() {
+		fmt.Println("Tableau de bord :", url)
+		fmt.Println("Ferme cette fenêtre pour arrêter.")
+		if loadCfg().SCMDB { // SCMDB Log Watcher (option) : démarré avec le jeu, sur la branche en cours
 			time.Sleep(2 * time.Second)
 			if err := a.scmdbStart(); err != nil {
 				fmt.Println("SCMDB :", err)
 			}
-		}()
+		}
 	}
-	url := fmt.Sprintf("http://localhost:%d", *port)
-	fmt.Println("Tableau de bord :", url)
-	fmt.Println("Ferme cette fenêtre pour arrêter.")
+	if waiting {
+		go func() {
+			woken := waitForGame()
+			if woken {
+				openBrowser(url)
+			}
+			go backToWait()
+			active()
+		}()
+	} else {
+		go active()
+	}
 	if !*noBrowser {
 		go func() { time.Sleep(500 * time.Millisecond); openBrowser(url) }()
 	}

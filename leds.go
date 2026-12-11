@@ -57,7 +57,7 @@ func (a *app) runVKB() {
 		a.vkbMu.Lock()
 		on := a.vkbOn
 		a.vkbMu.Unlock()
-		if !on {
+		if !on || !a.tel.IsConnected() { // jeu fermé : on ne touche pas aux LED
 			last = map[string]string{}
 			continue
 		}
