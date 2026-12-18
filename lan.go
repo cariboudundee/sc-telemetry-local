@@ -16,13 +16,15 @@ import (
 )
 
 type config struct {
-	LAN   bool   `json:"lan"`
-	SCDir string `json:"scDir,omitempty"`
-	VKB   bool   `json:"vkb,omitempty"`
-	VPC   bool   `json:"vpc,omitempty"`
-	SCMDB    bool   `json:"scmdb,omitempty"`
-	SCMDBDir string `json:"scmdbDir,omitempty"`
-	VKBLeds []vkbLed `json:"vkbLeds,omitempty"`
+	LAN      bool     `json:"lan"`
+	SCDir    string   `json:"scDir,omitempty"`
+	VKB      bool     `json:"vkb,omitempty"`
+	VPC      bool     `json:"vpc,omitempty"`
+	SCMDB    bool     `json:"scmdb,omitempty"`
+	SCMDBDir string   `json:"scmdbDir,omitempty"`
+	Trusted  []string `json:"trusted,omitempty"`
+	VKBLeds  []vkbLed `json:"vkbLeds,omitempty"`
+	Passphrase string `json:"passphrase,omitempty"` // phrase de passe saisie à la main (sinon lue dans le profil)
 }
 
 func cfgPath() string { return filepath.Join(os.Getenv("APPDATA"), "SCTelemetryLocal", "config.json") }
@@ -127,4 +129,3 @@ func (a *app) lanHandlers(mux *http.ServeMux) {
 		w.Write(png)
 	})
 }
-

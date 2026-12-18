@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-var version = "0.4.4"
+var version = "0.5.0"
 
 func main() {
 	once := flag.Bool("once", false, "affiche une trame et l'état du Game.log, puis quitte (test)")
@@ -72,7 +72,7 @@ func main() {
 	}
 	gi := newGameInfo()
 	go followGameLog(in.GameLog, gi, nil)
-	go tel.run(func() int { return readPort(in.Dir) })
+	go tel.run(func() int { return readPort(in.Dir) }, func() string { p, _ := passphrase(in.Dir); return p })
 	go names.load(in.Dir)
 	if *scDir == "" || os.Getenv("SCTL_FOLLOW") != "" {
 		os.Setenv("SCTL_FOLLOW", "1")

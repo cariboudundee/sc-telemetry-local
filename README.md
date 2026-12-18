@@ -9,6 +9,7 @@ Tableau de bord **100 % local et en lecture seule** pour Star Citizen, sur ton P
 - Lit la télémétrie que le jeu fournit lui-même sur `127.0.0.1` (service gRPC `sc.game.telemetry.v1`) et le fichier `Game.log`.
 - Lit les définitions de la télémétrie directement dans `StarCitizen.exe` : il suit les patchs sans mise à jour.
 - Sert une page web sur `http://localhost:8742`, et en option sur ton réseau local (téléphone, tablette) avec un QR code.
+- **Star Citizen 5.0 (PTU et LIVE)** : dans le jeu, *Options → FOIP* (en bas), active « Game Telemetry ». Le jeu demande désormais une phrase de passe aux applications : l'outil la lit tout seul dans ton profil (`user\client\0\Profiles\default\attributes.xml`) et reprend la nouvelle si tu la régénères. Au besoin, tu peux la coller dans « ⚙ ». La page ne l'affiche jamais.
 
 ## Ce qu'il ne fait pas
 
@@ -90,7 +91,9 @@ La documentation de [7Hills Link](https://github.com/TheBanjolorian/7hills-link)
 
 A **100% local, read-only** dashboard for Star Citizen, on your PC or phone. It reads the telemetry the game itself serves on `127.0.0.1` and `Game.log`, takes the API definitions from your installed `StarCitizen.exe`, and serves a page at `http://localhost:8742` (optionally on your LAN with a QR code). No data leaves your network, no game memory access, no commands sent to the game. The only change to your PC, when you click it: `GRPC_CLIENT_SERVER_ENABLED=true` for your Windows user.
 
-Download the `.zip` from [Releases](../../releases), run `SCTelemetryLocal.exe` (unsigned: SmartScreen > "More info" > "Run anyway"), follow the "Setup" panel.
+**Star Citizen 5.0 (PTU and LIVE):** in the game, turn on *Options → FOIP → Game Telemetry*. The game now asks apps for a passphrase: the tool reads it from your profile (`attributes.xml`) by itself and follows regenerations; you can paste it in "⚙" if needed. The page never shows it.
+
+, run `SCTelemetryLocal.exe` (unsigned: SmartScreen > "More info" > "Run anyway"), follow the "Setup" panel.
 
 Personal project, not affiliated with Cloud Imperium Games. Star Citizen® is a trademark of Cloud Imperium Rights LLC. License: MIT.
 

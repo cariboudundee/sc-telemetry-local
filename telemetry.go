@@ -9,7 +9,10 @@ import (
 	"time"
 
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials/insecure"
+	"google.golang.org/grpc/metadata"
+	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protodesc"
@@ -28,6 +31,7 @@ type Telemetry struct {
 	Connected bool
 	Frames    uint64
 	LastErr   string
+	Refused   bool // le jeu refuse la phrase de passe
 }
 
 func newTelemetry(set *descriptorpb.FileDescriptorSet) (*Telemetry, error) {
@@ -47,27 +51,33 @@ func newTelemetry(set *descriptorpb.FileDescriptorSet) (*Telemetry, error) {
 }
 
 // run se connecte au jeu et se reconnecte tout seul (jeu fermé, chargement, patch…).
-func (t *Telemetry) run(port func() int) {
+func (t *Telemetry) run(port func() int, pass func() string) {
 	for {
 		addr := fmt.Sprintf("127.0.0.1:%d", port())
 		conn, err := grpc.NewClient(addr, grpc.WithTransportCredentials(insecure.NewCredentials()))
 		if err == nil {
-			err = t.stream(conn)
+			err = t.stream(conn, pass())
 			conn.Close()
 		}
 		t.mu.Lock()
 		t.Connected, t.latest = false, nil
 		if err != nil {
 			t.LastErr = err.Error()
+			if c := status.Code(err); c == codes.Unauthenticated || c == codes.PermissionDenied {
+				t.Refused, t.LastErr = true, "phrase de passe refusée par le jeu"
+			}
 		}
 		t.mu.Unlock()
 		time.Sleep(3 * time.Second)
 	}
 }
 
-func (t *Telemetry) stream(conn *grpc.ClientConn) error {
+func (t *Telemetry) stream(conn *grpc.ClientConn, pass string) error {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
+	if pass != "" {
+		ctx = metadata.AppendToOutgoingContext(ctx, "authorization", "Bearer "+pass)
+	}
 	st, err := conn.NewStream(ctx, &grpc.StreamDesc{ServerStreams: true}, "/"+service+"/TelemetryStream")
 	if err != nil {
 		return err
@@ -82,7 +92,7 @@ func (t *Telemetry) stream(conn *grpc.ClientConn) error {
 			return err
 		}
 		t.mu.Lock()
-		t.latest, t.at, t.Connected, t.LastErr = msg, time.Now(), true, ""
+		t.latest, t.at, t.Connected, t.LastErr, t.Refused = msg, time.Now(), true, "", false
 		t.Frames++
 		t.mu.Unlock()
 	}

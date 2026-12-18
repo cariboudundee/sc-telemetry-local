@@ -25,12 +25,14 @@ type snapshot struct {
 	Frame     json.RawMessage `json:"frame"`
 	Game      json.RawMessage `json:"game"`
 	Names     map[string]any  `json:"names,omitempty"`
+	Refused   bool            `json:"refused,omitempty"` // phrase de passe refusée par le jeu
 }
 
 func (a *app) snapshot() []byte {
 	s := snapshot{Version: version, Branch: a.in.Branch}
 	a.tel.mu.RLock()
 	s.Connected = a.tel.Connected
+	s.Refused = a.tel.Refused
 	a.tel.mu.RUnlock()
 	if b := a.tel.JSON(); b != nil {
 		s.Frame = b
@@ -82,6 +84,7 @@ func (a *app) serve(addr string) error {
 			http.Error(w, "flux non pris en charge", 500)
 			return
 		}
+		noteSeen(r)
 		w.Header().Set("Content-Type", "text/event-stream")
 		w.Header().Set("Cache-Control", "no-cache")
 		tick := time.NewTicker(200 * time.Millisecond)
@@ -108,6 +111,8 @@ func (a *app) serve(addr string) error {
 	autostartHandler(mux)
 	a.dashHandler(mux)
 	a.scmdbHandler(mux)
+	a.passHandler(mux)
+	trustHandler(mux)
 	go a.runVKB()
 	a.vpcHandler(mux)
 	go a.runVPC()
@@ -145,7 +150,3 @@ func lanAddresses() []string {
 }
 
 func openBrowser(url string) { exec.Command("rundll32", "url.dll,FileProtocolHandler", url).Start() }
-
-
-
-

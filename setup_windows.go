@@ -130,7 +130,7 @@ func (a *app) setupState() setupState {
 func localOnly(w http.ResponseWriter, r *http.Request) bool {
 	host, _, _ := net.SplitHostPort(r.RemoteAddr)
 	ip := net.ParseIP(host)
-	if r.Method != http.MethodPost || ip == nil || !ip.IsLoopback() || r.Header.Get("X-SCTL") != "1" {
+	if r.Method != http.MethodPost || ip == nil || !(ip.IsLoopback() || trusted(ip)) || r.Header.Get("X-SCTL") != "1" {
 		http.Error(w, "refusé", http.StatusForbidden)
 		return false
 	}

@@ -60,7 +60,7 @@ gen:"General",main:"Main",none:"—",obj:"Objective",shard:"Shard",now:"now: ",
 dl:{ship:"Ship",speed:"Speed",alt:"Altitude",ralt:"Radar alt.",hdg:"Heading",gear:"Gear",gearOn:"Gear down",cpl:"Coupled",dcpl:"Decoupled",lights:"Lights",ann:"Lamps",sh:"Shields",hull:"Hull",pw:"Power",mis:"Mission",notif:"Notifications"}}};
 let L="fr";try{L=localStorage.getItem("sctl-lang")||(navigator.language.startsWith("fr")?"fr":"en")}catch(e){}
 const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const isLocal=["localhost","127.0.0.1","[::1]"].includes(location.hostname);
+let isLocal=["localhost","127.0.0.1","[::1]"].includes(location.hostname);if(!isLocal)fetch("/whoami").then(r=>r.json()).then(j=>{if(j.trusted){isLocal=true;if(M)chrome()}}).catch(()=>{});
 const short=n=>String(n??"").replace(/^[A-Z0-9_]*?_(STATE|MODE|ROLE|TYPE)_/,"");
 const W=(id,type,x,y,w,h,o={})=>Object.assign({id,type,x,y,w,h},o);
 function defaults(){const t=T[L],d=t.dl;return{version:1,auto:true,boards:[{id:"b1",name:t.gen,ship:"",tabs:[{name:t.main,widgets:[
